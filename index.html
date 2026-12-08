@@ -35,7 +35,6 @@
       property="og:image:alt"
       content="Портфоліо Анастасії Свідзінської — Graphic Designer"
     />
-    />
     <meta property="og:locale" content="uk_UA" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
@@ -53,7 +52,7 @@
 
     <meta name="theme-color" content="#8B3035" />
 
-    Шрифти Google Fonts
+    <!-- Шрифти Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -67,7 +66,7 @@
       rel="stylesheet"
     />
 
-    Підключенні стилі
+    <!-- Підключенні стилі -->
     <link rel="stylesheet" href="css/style.css" />
   </head>
 
@@ -76,6 +75,9 @@
       ГОЛОВНИЙ ЕКРАН
       <section class="hero" id="home">
         <nav class="navigation">
+          <a href="#home" class="logo">
+            <img src="images/logo.svg" alt="Логотип" />
+          </a>
           <button
             class="menu-toggle"
             aria-label="Відкрити меню"
@@ -103,7 +105,7 @@
         </div>
       </section>
 
-      ПРО СЕБЕ
+      <!-- ПРО СЕБЕ -->
       <section class="section about" id="about">
         <div class="section-title">
           <h2>ПРО СЕБЕ</h2>
@@ -128,7 +130,7 @@
         </div>
       </section>
 
-      МІЙ ШЛЯХ
+      <!-- МІЙ ШЛЯХ -->
       <section class="section path" id="path">
         <div class="section-title">
           <h2>МІЙ ШЛЯХ</h2>
@@ -173,7 +175,7 @@
         </div>
       </section>
 
-      ПОРТФОЛІО: ПОСТЕРИ SUDNO
+      <!-- ПОРТФОЛІО: ПОСТЕРИ SUDNO -->
       <section class="section portfolio" id="portfolio">
         <div class="section-title">
           <h2>ПОРТФОЛІО</h2>
@@ -227,7 +229,7 @@
         </div>
       </section>
 
-      КОНТАКТИ
+      <!-- КОНТАКТИ -->
       <section class="section contacts" id="contacts">
         <div class="section-title">
           <h2>КОНТАКТИ</h2>
@@ -310,6 +312,177 @@
 
       window.addEventListener("scroll", updateActiveLink);
       updateActiveLink();
+    </script>
+
+    <div class="portfolio-lightbox" id="portfolioLightbox">
+      <div class="lightbox-content">
+        <div class="lightbox-top">
+          <button
+            class="lightbox-button lightbox-close"
+            id="lightboxClose"
+            aria-label="Закрити"
+          >
+            ×
+          </button>
+
+          <span class="lightbox-counter" id="lightboxCounter"> 1 / 9 </span>
+
+          <button
+            class="lightbox-button lightbox-fullscreen"
+            id="lightboxFullscreen"
+            aria-label="На весь екран"
+          >
+            ⛶
+          </button>
+        </div>
+
+        <button
+          class="lightbox-button lightbox-arrow lightbox-prev"
+          id="lightboxPrev"
+          aria-label="Попередня робота"
+        >
+          ‹
+        </button>
+
+        <img class="lightbox-image" id="lightboxImage" src="" alt="" />
+
+        <button
+          class="lightbox-button lightbox-arrow lightbox-next"
+          id="lightboxNext"
+          aria-label="Наступна робота"
+        >
+          ›
+        </button>
+
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+      </div>
+    </div>
+
+    <script>
+      const portfolioImages = document.querySelectorAll(
+        ".portfolio-wrapper .portfolio-item img, .portfolio-gallery .portfolio-card img",
+      );
+
+      const lightbox = document.getElementById("portfolioLightbox");
+      const lightboxImage = document.getElementById("lightboxImage");
+      const lightboxCounter = document.getElementById("lightboxCounter");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+
+      let currentImage = 0;
+      let touchStartX = 0;
+
+      function showPortfolioImage(index) {
+        if (!portfolioImages.length) return;
+
+        currentImage =
+          (index + portfolioImages.length) % portfolioImages.length;
+
+        const image = portfolioImages[currentImage];
+
+        lightboxImage.src = image.src;
+        lightboxImage.alt = image.alt;
+
+        lightboxCounter.textContent = `${currentImage + 1} / ${portfolioImages.length}`;
+
+        lightboxCaption.textContent = image.alt || "";
+      }
+
+      function openPortfolio(index) {
+        showPortfolioImage(index);
+        lightbox.classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closePortfolio() {
+        lightbox.classList.remove("active");
+        document.body.style.overflow = "";
+      }
+
+      function nextPortfolioImage() {
+        showPortfolioImage(currentImage + 1);
+      }
+
+      function prevPortfolioImage() {
+        showPortfolioImage(currentImage - 1);
+      }
+
+      // Відкриття роботи натисканням
+      portfolioImages.forEach((image, index) => {
+        image.addEventListener("click", () => {
+          openPortfolio(index);
+        });
+      });
+
+      // Кнопки гортання
+      document
+        .getElementById("lightboxNext")
+        .addEventListener("click", nextPortfolioImage);
+
+      document
+        .getElementById("lightboxPrev")
+        .addEventListener("click", prevPortfolioImage);
+
+      // Закриття
+      document
+        .getElementById("lightboxClose")
+        .addEventListener("click", closePortfolio);
+
+      // Закриття натисканням поза зображенням
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) {
+          closePortfolio();
+        }
+      });
+
+      // Клавіатура
+      document.addEventListener("keydown", (event) => {
+        if (!lightbox.classList.contains("active")) return;
+
+        if (event.key === "Escape") closePortfolio();
+        if (event.key === "ArrowRight") nextPortfolioImage();
+        if (event.key === "ArrowLeft") prevPortfolioImage();
+      });
+
+      // Повноекранний режим
+      document
+        .getElementById("lightboxFullscreen")
+        .addEventListener("click", async () => {
+          try {
+            if (!document.fullscreenElement) {
+              await lightbox.requestFullscreen();
+            } else {
+              await document.exitFullscreen();
+            }
+          } catch (error) {
+            console.log("Повноекранний режим недоступний", error);
+          }
+        });
+
+      // Гортання пальцем на телефоні
+      lightboxImage.addEventListener(
+        "touchstart",
+        (event) => {
+          touchStartX = event.changedTouches[0].screenX;
+        },
+        { passive: true },
+      );
+
+      lightboxImage.addEventListener(
+        "touchend",
+        (event) => {
+          const touchEndX = event.changedTouches[0].screenX;
+          const difference = touchEndX - touchStartX;
+
+          if (Math.abs(difference) > 50) {
+            if (difference < 0) {
+              nextPortfolioImage();
+            } else {
+              prevPortfolioImage();
+            }
+          }
+        },
+        { passive: true },
+      );
     </script>
   </body>
 </html>
